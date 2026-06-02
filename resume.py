@@ -5,6 +5,7 @@ from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (
     HRFlowable,
     KeepTogether,
@@ -18,6 +19,9 @@ from reportlab.platypus import (
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
 pdf_path = OUTPUT_DIR / "Ryan Willmore Resume.pdf"
+
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+TITLE_ICON_SIZE = 11  # pt; sits inline with the 10.5pt company title
 
 # ~1/8" page margin. Asymmetric insets: right gutter matches left visually.
 PAGE_MARGIN = 0.125 * inch
@@ -256,12 +260,35 @@ def _header_table_style() -> TableStyle:
     ])
 
 
+def _title_icon_markup(icon: str | None) -> str:
+    """Inline <img> prefix for a title, or empty string when no icon.
+
+    Scales to TITLE_ICON_SIZE tall while preserving the source aspect ratio so
+    non-square logos are not distorted.
+    """
+    if not icon:
+        return ""
+    icon_path = ASSETS_DIR / icon
+    width = height = TITLE_ICON_SIZE
+    try:
+        src_w, src_h = ImageReader(str(icon_path)).getSize()
+        if src_h:
+            width = round(TITLE_ICON_SIZE * src_w / src_h, 2)
+    except Exception:
+        pass
+    return (
+        f'<img src="{icon_path}" width="{width}" '
+        f'height="{height}" valign="middle"/>&nbsp;'
+    )
+
+
 def _job_header_table(
     inner_width: float,
     company: str,
     location: str,
     role: str,
     dates: str,
+    icon: str | None = None,
 ) -> Table:
     left_w, right_w = _job_col_widths(inner_width)
     left_style = _job_header_left_style()
@@ -269,7 +296,7 @@ def _job_header_table(
     table = Table(
         [
             [
-                Paragraph(f"<b>{company}</b>", left_style),
+                Paragraph(f"{_title_icon_markup(icon)}<b>{company}</b>", left_style),
                 Paragraph(location or "", right_style),
             ],
             [
@@ -368,9 +395,10 @@ def build_job_block(
     bullets: list[str],
     tech_stack: str | None = None,
     links_line: str | None = None,
+    icon: str | None = None,
 ) -> list:
     inner_w = _inner_width(frame_width)
-    header = _job_header_table(inner_w, company, location, role, dates)
+    header = _job_header_table(inner_w, company, location, role, dates, icon)
     block = [_inset_wrapper(header, frame_width)]
     if links_line:
         block.append(
@@ -582,38 +610,76 @@ RECENT_JOBS = [
     job for job in EXPERIENCE_JOBS if job["end_year"] >= BULLET_CUTOFF_YEAR
 ]
 
-PROJECT_JOB = {
-    "company": "Willmore Lumber",
-    "location": "Personal Project",
-    "role": "Marketing Website",
-    "links_line": (
-        '<a href="https://willmorelumber.com" color="black">willmorelumber.com</a>'
-        ' &middot; '
-        '<a href="https://github.com/ecuaryan/willmore-lumber" color="black">'
-        "github.com/ecuaryan/willmore-lumber</a>"
-    ),
-    "dates": "",
-    "tech_stack": (
-        "Next.js 15 &middot; React 19 &middot; TypeScript &middot; Material UI "
-        "&middot; Swiper &middot; GitHub Pages &middot; GitHub Actions"
-    ),
-    "bullets": [
-        (
-            "Built marketing website for family-run lumber mill (50+ years in business), using "
-            "Next.js 15 App Router with static export, 17 routed pages across products, services, pricing, "
-            "gallery, and contact, and responsive MUI navigation with drawer-based nested menus"
+PROJECTS = [
+    {
+        "company": "Bucket My Money",
+        "location": "Personal Project",
+        "role": "Money organizer PWA",
+        "icon": "bucket-my-money.png",
+        "links_line": (
+            '<a href="https://bucketmymoney.com" color="black">bucketmymoney.com</a>'
+            ' &middot; '
+            '<a href="https://github.com/ecuaryan/bucket-my-money" color="black">'
+            "github.com/ecuaryan/bucket-my-money</a>"
         ),
-        (
-            "Delivered custom MUI theme and shared layout components, home-page Swiper product showcase and "
-            "testimonial carousels, lazy-loaded gallery with Google Photos link, and GitHub Actions pipeline "
-            "deploying static build to GitHub Pages at willmorelumber.com"
+        "dates": "",
+        "tech_stack": "TypeScript &middot; React &middot; PWA &middot; Supabase &middot; Vercel",
+        "bullets": [
+            (
+                "Designed, built, and deployed a full-stack PWA end to end, now in daily production use on "
+                "a custom domain, for organizing money into virtual buckets on top of any bank so cash "
+                "stays organized without being locked to one institution's native buckets"
+            ),
+            (
+                "Streamlined a recurring household money-moving task from 8+ taps in a slow mobile banking "
+                "app down to 3 taps, turning a daily chore into a quick, reliable habit"
+            ),
+            (
+                "Built multi-member households with admin, adult, and child roles and PIN sign-in, with "
+                "balances syncing live across every signed-in device so the whole household sees changes "
+                "in real time"
+            ),
+            (
+                "Enforced database-level access rules and read-only bank connections so each member and "
+                "child can only see their own buckets and balances, with each household fully isolated "
+                "from every other"
+            ),
+        ],
+    },
+    {
+        "company": "Willmore Lumber",
+        "location": "Personal Project",
+        "role": "Marketing Website",
+        "icon": "willmore-lumber.png",
+        "links_line": (
+            '<a href="https://willmorelumber.com" color="black">willmorelumber.com</a>'
+            ' &middot; '
+            '<a href="https://github.com/ecuaryan/willmore-lumber" color="black">'
+            "github.com/ecuaryan/willmore-lumber</a>"
         ),
-        (
-            "Configured root metadata, robots.txt, web app manifest, and mixed WebP/JPEG assets with lazy loading, "
-            "producing maintainable static site without CMS or backend for customers browsing on mobile devices"
+        "dates": "",
+        "tech_stack": (
+            "Next.js 15 &middot; React 19 &middot; TypeScript &middot; Material UI "
+            "&middot; Swiper &middot; GitHub Pages &middot; GitHub Actions"
         ),
-    ],
-}
+        "bullets": [
+            (
+                "Built marketing website for family-run lumber mill (50+ years in business), using "
+                "Next.js 15 App Router with static export, 17 routed pages across products, services, pricing, "
+                "gallery, and contact, and responsive MUI navigation with drawer-based nested menus"
+            ),
+            (
+                "Delivered custom MUI theme and shared layout components, home-page Swiper product showcase and "
+                "testimonial carousels, lazy-loaded gallery with Google Photos link, and GitHub Actions pipeline "
+                "deploying static build to GitHub Pages at willmorelumber.com"
+            ),
+            (
+                "Configured root metadata, robots.txt, web app manifest, and mixed WebP/JPEG assets with lazy loading, "
+                "producing maintainable static site without CMS or backend for customers browsing on mobile devices"
+            ),
+        ],
+    },
+]
 
 doc = SimpleDocTemplate(
     str(pdf_path),
@@ -671,20 +737,22 @@ add_bullet(
 story.append(Spacer(1, JOB_BLOCK_SPACER))
 
 add_section_heading(story, frame_width, "PROJECTS")
-story.append(
-    KeepTogether(
-        build_job_block(
-            frame_width,
-            PROJECT_JOB["company"],
-            PROJECT_JOB["location"],
-            PROJECT_JOB["role"],
-            PROJECT_JOB["dates"],
-            PROJECT_JOB["bullets"],
-            PROJECT_JOB.get("tech_stack"),
-            PROJECT_JOB.get("links_line"),
+for project in PROJECTS:
+    story.append(
+        KeepTogether(
+            build_job_block(
+                frame_width,
+                project["company"],
+                project["location"],
+                project["role"],
+                project["dates"],
+                project["bullets"],
+                project.get("tech_stack"),
+                project.get("links_line"),
+                project.get("icon"),
+            )
         )
     )
-)
 
 doc.build(story)
 
