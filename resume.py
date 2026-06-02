@@ -17,7 +17,7 @@ from reportlab.platypus import (
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
-pdf_path = OUTPUT_DIR / "Ryan_Willmore_Resume.pdf"
+pdf_path = OUTPUT_DIR / "Ryan Willmore Resume.pdf"
 
 # ~1/8" page margin. Asymmetric insets: right gutter matches left visually.
 PAGE_MARGIN = 0.125 * inch

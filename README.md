@@ -4,19 +4,23 @@ Generate a PDF resume from Python using [ReportLab](https://www.reportlab.com/).
 
 ## Setup
 
+Requires [uv](https://docs.astral.sh/uv/) (`brew install uv`).
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv python install    # reads .python-version (3.14)
+uv venv
+uv pip install -r requirements.txt
 ```
 
 ## Build
 
 ```bash
-python resume.py
+uv run python resume.py
 ```
 
-The PDF is written to `output/Ryan_Willmore_Resume.pdf`. That directory is gitignored so generated files stay local.
+Or activate the venv first: `source .venv/bin/activate`, then `python resume.py`.
+
+The PDF is written to `output/Ryan Willmore Resume.pdf`. That directory is gitignored so generated files stay local.
 
 ## Workflow
 
