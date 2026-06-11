@@ -69,6 +69,8 @@ def _page_header_contact_style() -> ParagraphStyle:
 
 BODY_FONT_SIZE = 10
 BODY_LEADING = 11.5
+SKILLS_FONT_SIZE = 9
+SKILLS_LEADING = 10.5
 BULLET_SPACE_AFTER = 3
 JOB_BLOCK_SPACER = 7
 SECTION_PRE_SPACER = 3
@@ -110,8 +112,8 @@ def format_section_title(title: str) -> str:
 skills_style = _base_style(
     name="Skills",
     fontName="Helvetica",
-    fontSize=BODY_FONT_SIZE,
-    leading=BODY_LEADING,
+    fontSize=SKILLS_FONT_SIZE,
+    leading=SKILLS_LEADING,
     spaceAfter=1,
 )
 
@@ -229,8 +231,8 @@ def _job_tech_style() -> ParagraphStyle:
     return _base_style(
         name="JobTech",
         fontName="Helvetica",
-        fontSize=BODY_FONT_SIZE,
-        leading=BODY_LEADING,
+        fontSize=SKILLS_FONT_SIZE,
+        leading=SKILLS_LEADING,
         textColor=colors.HexColor("#475569"),
         leftIndent=0,
         rightIndent=0,
@@ -453,7 +455,7 @@ SKILL_CATEGORIES = {
         "Amazon Bedrock AgentCore, AWS (Lambda, API Gateway), Azure Functions, Serverless"
     ),
     "Databases": "DynamoDB, Postgres, MongoDB, Cosmos DB",
-    "Tools": "Datadog, Jest, Git, CI/CD",
+    "Tools": "Claude Code, Cursor, Datadog, Jest, Git, CI/CD",
 }
 
 EXPERIENCE_JOBS = [
@@ -464,19 +466,21 @@ EXPERIENCE_JOBS = [
         "dates": "January 2025 – May 2026",
         "end_year": 2026,
         "tech_stack": (
-            "Amazon Bedrock AgentCore &middot; AWS &middot; TypeScript &middot; GraphQL "
-            "&middot; Node.js &middot; Express.js &middot; DynamoDB "
-            "&middot; Datadog &middot; Postgres"
+            "Amazon Bedrock AgentCore &middot; Claude Code &middot; Cursor &middot; AWS "
+            "&middot; TypeScript &middot; Node.js &middot; Express.js &middot; GraphQL "
+            "&middot; DynamoDB &middot; Datadog &middot; Postgres"
         ),
         "bullets": [
             (
-                "Led development of an AI-powered Rate Update Agent using Amazon Bedrock AgentCore to "
-                "automate rate file processing and GitHub PR generation from Jira tickets, replacing 40+ "
-                "manual updates per year that each consumed days of developer time with ~4-minute automated runs"
+                "Led development of an AI-powered Rate Update Agent on Amazon Bedrock AgentCore with "
+                "GitHub integration tools for branch creation, file updates, and draft PR generation from "
+                "Jira tickets, replacing 40+ manual updates per year that each consumed days of developer "
+                "time with ~4-minute automated runs"
             ),
             (
-                "Senior engineer on pricing team, owning TypeScript/AWS serverless "
-                "services, GraphQL APIs, and production pricing workflows in Kanban delivery cadence"
+                "Senior engineer on pricing team, owning TypeScript/AWS serverless services, GraphQL APIs, "
+                "and production pricing workflows; used Cursor and Claude Code for AI-assisted planning, "
+                "implementation, debugging, and code review across multi-repo pricing work"
             ),
             (
                 "Oversaw migration of Go-based microservice to TypeScript/Node.js with API Gateway "
@@ -623,12 +627,15 @@ PROJECTS = [
             "github.com/ecuaryan/bucket-my-money</a>"
         ),
         "dates": "",
-        "tech_stack": "TypeScript &middot; React &middot; PWA &middot; Supabase &middot; Vercel",
+        "tech_stack": (
+            "TypeScript &middot; React &middot; PWA &middot; Supabase &middot; Vercel "
+            "&middot; Cursor"
+        ),
         "bullets": [
             (
-                "Designed, built, and deployed a full-stack PWA end to end, now in daily production use on "
-                "a custom domain, for organizing money into virtual buckets on top of any bank so cash "
-                "stays organized without being locked to one institution's native buckets"
+                "Designed, built, and deployed a full-stack PWA end to end with Cursor, now in daily "
+                "production use on a custom domain, for organizing money into virtual buckets on top of any "
+                "bank so cash stays organized without being locked to one institution's native buckets"
             ),
             (
                 "Streamlined a recurring household money-moving task from 8+ taps in a slow mobile banking "
