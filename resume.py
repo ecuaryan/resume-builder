@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from PIL import Image
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import letter
@@ -22,6 +23,11 @@ pdf_path = OUTPUT_DIR / "Ryan Willmore Resume.pdf"
 
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 TITLE_ICON_SIZE = 11  # pt; sits inline with the 10.5pt company title
+# Embed icons at 2x display size. Full-resolution PNGs can bloat the PDF and,
+# when ASCII85-encoded, may contain byte sequences like "/AA" that naive ATS
+# upload scanners misread as PDF JavaScript actions.
+ICON_EMBED_PIXEL_HEIGHT = TITLE_ICON_SIZE * 2
+ICON_CACHE_DIR = OUTPUT_DIR / ".icon-cache"
 
 # ~1/8" page margin. Asymmetric insets: right gutter matches left visually.
 PAGE_MARGIN = 0.125 * inch
@@ -262,6 +268,23 @@ def _header_table_style() -> TableStyle:
     ])
 
 
+def _embedded_icon_path(icon: str) -> Path:
+    """Return a small PNG path for PDF embed (avoids huge streams and false /AA hits)."""
+    source = ASSETS_DIR / icon
+    ICON_CACHE_DIR.mkdir(exist_ok=True)
+    dest = ICON_CACHE_DIR / icon
+    if dest.exists() and dest.stat().st_mtime >= source.stat().st_mtime:
+        return dest
+
+    with Image.open(source) as img:
+        src_w, src_h = img.size
+        if src_h > ICON_EMBED_PIXEL_HEIGHT:
+            embed_w = round(ICON_EMBED_PIXEL_HEIGHT * src_w / src_h)
+            img = img.resize((embed_w, ICON_EMBED_PIXEL_HEIGHT), Image.Resampling.LANCZOS)
+        img.save(dest, format="PNG")
+    return dest
+
+
 def _title_icon_markup(icon: str | None) -> str:
     """Inline <img> prefix for a title, or empty string when no icon.
 
@@ -270,14 +293,14 @@ def _title_icon_markup(icon: str | None) -> str:
     """
     if not icon:
         return ""
-    icon_path = ASSETS_DIR / icon
     width = height = TITLE_ICON_SIZE
     try:
+        icon_path = _embedded_icon_path(icon)
         src_w, src_h = ImageReader(str(icon_path)).getSize()
         if src_h:
             width = round(TITLE_ICON_SIZE * src_w / src_h, 2)
     except Exception:
-        pass
+        icon_path = ASSETS_DIR / icon
     return (
         f'<img src="{icon_path}" width="{width}" '
         f'height="{height}" valign="middle"/>&nbsp;'
